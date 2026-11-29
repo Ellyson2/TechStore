@@ -9,3 +9,5 @@ SQL Server: Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64)
 	Express Edition (64-bit) on Windows 10 Home 10.0 <X64> (Build 26200: ) (Hypervisor)
 
 Completar RAM y modelo exacto del procesador manualmente.
+
+Hardware verificado mediante PowerShell (captura 42): Lenovo 83F0; Intel Core Ultra 9 275HX; 24 nucleos y 24 procesadores logicos; RAM detectada 31.43 GB (32 GB nominales).

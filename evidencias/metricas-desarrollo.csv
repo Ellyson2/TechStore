@@ -1,3 +1,4 @@
-Tecnologia,Tiempo_desarrollo_min,Errores_compilacion,Errores_ejecucion,Tiempo_cambio_Marca_min,Archivos_manuales_Marca,Lineas_agregadas_Marca,Lineas_eliminadas_Marca,Archivos_generados_Marca,Observaciones
-ADO.NET,,,,,,,,,
-EF Core,,,,,,,,,
+Tecnologia,Tiempo_desarrollo_min,Errores_compilacion_observados,Incidencias_configuracion_ejecucion_observadas,Tiempo_cambio_Marca_min,Archivos_manuales_especificos_Marca,Lineas_agregadas_Marca,Lineas_eliminadas_Marca,Archivos_generados_Marca,Observaciones
+ADO.NET,No medido,0,0,No medido,3,7,7,0,"Repositorio y dos scripts SQL; repositorio solo: 5 inserciones y 5 eliminaciones."
+EF Core,No medido,0,2,No medido,0,0,0,5,"Tres archivos de migracion y dos de Database First, 266 lineas generadas; dos incidencias de configuracion resueltas."
+Compartido,No medido,No aplica,No aplica,No medido,2,4,2,0,"Modelo y menu compartidos; no duplicar conteo."

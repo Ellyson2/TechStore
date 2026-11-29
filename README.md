@@ -83,3 +83,9 @@ Los archivos de evidencia e informe documentan las ejecuciones realizadas. Los d
 - Material docente adjunto: *TechStore: ADO.NET vs. EF Core*, partes A–H; *ADO.NET vs. Entity Framework*, guía conceptual.
 - Microsoft Learn: https://learn.microsoft.com/dotnet/framework/data/adonet/ ; https://learn.microsoft.com/ef/core/ ; https://learn.microsoft.com/ef/core/managing-schemas/migrations/ ; https://learn.microsoft.com/ef/core/managing-schemas/scaffolding/ ; https://learn.microsoft.com/ef/core/saving/execute-insert-update-delete
 - Model First es opcional (+5); se explica en el informe, no se implementa EF6/EDMX. No se incluye inserción en bloque (extra). Las capturas de la práctica documentan la validación en SQL Server Express y .NET 8 realizada por el estudiante.
+
+## 8. Entrega académica
+
+- Informe definitivo de 9 páginas: `informe/Informe_TechStore_Final.pdf` y versión editable `.docx`.
+- Índice de capturas: `evidencias/INDICE.md`. Las capturas originales pueden contener rutas y nombres de usuario locales; revisar antes de publicar.
+- Métricas finales: `evidencias/metricas-desarrollo.csv` (tiempos de desarrollo no medidos). El historial del repositorio original contiene los commits `ea10551` y `fa91b5b`.
