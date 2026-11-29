@@ -1,0 +1,13 @@
+CREATE TABLE Categoria(IdCategoria int IDENTITY PRIMARY KEY, Nombre nvarchar(100) NOT NULL);
+CREATE TABLE Producto(IdProducto int IDENTITY PRIMARY KEY, Codigo nvarchar(30) NOT NULL, Nombre nvarchar(150) NOT NULL, Precio decimal(18,2) NOT NULL CHECK(Precio>0), Stock int NOT NULL CHECK(Stock>=0), IdCategoria int NOT NULL REFERENCES Categoria(IdCategoria));
+CREATE INDEX IX_Producto_IdCategoria ON Producto(IdCategoria);
+CREATE TABLE Cliente(IdCliente int IDENTITY PRIMARY KEY, Cedula nvarchar(20) NOT NULL, Nombre nvarchar(150) NOT NULL, Email nvarchar(150) NOT NULL);
+CREATE TABLE Venta(IdVenta int IDENTITY PRIMARY KEY, IdCliente int NOT NULL REFERENCES Cliente(IdCliente), Fecha datetime2 NOT NULL DEFAULT GETDATE(), Total decimal(18,2) NOT NULL CHECK(Total>=0));
+CREATE INDEX IX_Venta_IdCliente ON Venta(IdCliente);
+CREATE TABLE DetalleVenta(IdDetalle int IDENTITY PRIMARY KEY, IdVenta int NOT NULL REFERENCES Venta(IdVenta), IdProducto int NOT NULL REFERENCES Producto(IdProducto), Cantidad int NOT NULL CHECK(Cantidad>0), PrecioUnitario decimal(18,2) NOT NULL CHECK(PrecioUnitario>0));
+CREATE INDEX IX_DetalleVenta_IdVenta ON DetalleVenta(IdVenta);
+CREATE INDEX IX_DetalleVenta_IdProducto ON DetalleVenta(IdProducto);
+ALTER TABLE Categoria ADD CONSTRAINT UQ_Categoria_Nombre UNIQUE(Nombre);
+ALTER TABLE Producto ADD CONSTRAINT UQ_Producto_Codigo UNIQUE(Codigo);
+ALTER TABLE Cliente ADD CONSTRAINT UQ_Cliente_Cedula UNIQUE(Cedula);
+ALTER TABLE Cliente ADD CONSTRAINT UQ_Cliente_Email UNIQUE(Email);

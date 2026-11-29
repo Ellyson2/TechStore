@@ -1,0 +1,11 @@
+Fecha: 2026-11-29T16:17:28.5460653-04:00
+.NET: 8.0.34
+SO: Microsoft Windows NT 10.0.26200.0
+CPU logicas: 24
+CPU: Intel64 Family 6 Model 198 Stepping 2, GenuineIntel
+SQL Server: Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64) 
+	Oct 21 2025 12:05:57 
+	Copyright (C) 2025 Microsoft Corporation
+	Express Edition (64-bit) on Windows 10 Home 10.0 <X64> (Build 26200: ) (Hypervisor)
+
+Completar RAM y modelo exacto del procesador manualmente.

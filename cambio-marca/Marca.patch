@@ -1,0 +1,76 @@
+--- a/TechStore.Consola/Modelos.cs
++++ b/TechStore.Consola/Modelos.cs
+@@ -4,6 +4,8 @@
+ {
+     public int IdProducto { get; set; }
+     public string Codigo { get; set; } = "";
++    [System.ComponentModel.DataAnnotations.MaxLength(100)]
++    public string? Marca { get; set; }
+     public string Nombre { get; set; } = "";
+     public decimal Precio { get; set; }
+     public int Stock { get; set; }
+--- a/TechStore.Consola/ProductoRepositorioAdo.cs
++++ b/TechStore.Consola/ProductoRepositorioAdo.cs
+@@ -3,7 +3,7 @@
+ namespace TechStore;
+ public class ProductoRepositorioAdo(string cadena) : IProductoRepositorio
+ {
+-    private const string Campos="IdProducto,Codigo,Nombre,Precio,Stock,IdCategoria";
++    private const string Campos="IdProducto,Codigo,Nombre,Precio,Stock,IdCategoria,Marca";
+     private SqlConnection Abrir() { var c=new SqlConnection(cadena); c.Open(); return c; }
+     private static void Param(SqlCommand c,string n,SqlDbType t,object v,int size=0)
+     {
+@@ -11,7 +11,7 @@
+         if(t==SqlDbType.Decimal) { p.Precision=18; p.Scale=2; }
+         p.Value=v;
+     }
+-    private static Producto Mapear(SqlDataReader r)=>new(){IdProducto=r.GetInt32(0),Codigo=r.GetString(1),Nombre=r.GetString(2),Precio=r.GetDecimal(3),Stock=r.GetInt32(4),IdCategoria=r.GetInt32(5)};
++    private static Producto Mapear(SqlDataReader r)=>new(){IdProducto=r.GetInt32(0),Codigo=r.GetString(1),Nombre=r.GetString(2),Precio=r.GetDecimal(3),Stock=r.GetInt32(4),IdCategoria=r.GetInt32(5),Marca=r.IsDBNull(6)?null:r.GetString(6)};
+     private List<Producto> Leer(string sql,Action<SqlCommand>? configurar=null)
+     {
+         using var c=Abrir(); using var cmd=new SqlCommand(sql,c); configurar?.Invoke(cmd); using var r=cmd.ExecuteReader(); var lista=new List<Producto>(); while(r.Read()) lista.Add(Mapear(r)); return lista;
+@@ -26,11 +26,11 @@
+         return Leer(sql+" ORDER BY IdProducto",c=> { if(!string.IsNullOrEmpty(texto)) Param(c,"@texto",SqlDbType.NVarChar,texto,-1); if(idCategoria.HasValue) Param(c,"@categoria",SqlDbType.Int,idCategoria.Value); });
+     }
+     private static void Datos(SqlCommand c,Producto p)
+-    { Param(c,"@codigo",SqlDbType.NVarChar,p.Codigo,30); Param(c,"@nombre",SqlDbType.NVarChar,p.Nombre,150); Param(c,"@precio",SqlDbType.Decimal,p.Precio); Param(c,"@stock",SqlDbType.Int,p.Stock); Param(c,"@categoria",SqlDbType.Int,p.IdCategoria); }
++    { Param(c,"@codigo",SqlDbType.NVarChar,p.Codigo,30); Param(c,"@nombre",SqlDbType.NVarChar,p.Nombre,150); Param(c,"@precio",SqlDbType.Decimal,p.Precio); Param(c,"@stock",SqlDbType.Int,p.Stock); Param(c,"@categoria",SqlDbType.Int,p.IdCategoria); Param(c,"@marca",SqlDbType.NVarChar,(object?)p.Marca??DBNull.Value,100); }
+     public int Agregar(Producto p)
+-    { using var c=Abrir(); using var cmd=new SqlCommand("INSERT Producto(Codigo,Nombre,Precio,Stock,IdCategoria) OUTPUT INSERTED.IdProducto VALUES(@codigo,@nombre,@precio,@stock,@categoria)",c); Datos(cmd,p); return (int)cmd.ExecuteScalar()!; }
++    { using var c=Abrir(); using var cmd=new SqlCommand("INSERT Producto(Codigo,Nombre,Precio,Stock,IdCategoria,Marca) OUTPUT INSERTED.IdProducto VALUES(@codigo,@nombre,@precio,@stock,@categoria,@marca)",c); Datos(cmd,p); return (int)cmd.ExecuteScalar()!; }
+     public bool Actualizar(Producto p)
+-    { using var c=Abrir(); using var cmd=new SqlCommand("UPDATE Producto SET Codigo=@codigo,Nombre=@nombre,Precio=@precio,Stock=@stock,IdCategoria=@categoria WHERE IdProducto=@id",c); Datos(cmd,p); Param(cmd,"@id",SqlDbType.Int,p.IdProducto); return cmd.ExecuteNonQuery()>0; }
++    { using var c=Abrir(); using var cmd=new SqlCommand("UPDATE Producto SET Codigo=@codigo,Nombre=@nombre,Precio=@precio,Stock=@stock,IdCategoria=@categoria,Marca=@marca WHERE IdProducto=@id",c); Datos(cmd,p); Param(cmd,"@id",SqlDbType.Int,p.IdProducto); return cmd.ExecuteNonQuery()>0; }
+     public bool Eliminar(int id)
+     {
+         using var c=Abrir(); using var cmd=new SqlCommand("DELETE FROM Producto WHERE IdProducto=@id AND NOT EXISTS (SELECT 1 FROM DetalleVenta WHERE IdProducto=@id)",c); Param(cmd,"@id",SqlDbType.Int,id);
+--- a/TechStore.Consola/Program.cs
++++ b/TechStore.Consola/Program.cs
+@@ -46,5 +46,5 @@
+ static int Entero(string mensaje)=>int.Parse(Texto(mensaje),CultureInfo.InvariantCulture);
+ static decimal Numero(string mensaje)=>decimal.Parse(Texto(mensaje),CultureInfo.InvariantCulture);
+ static DateTime Fecha(string mensaje)=>DateTime.ParseExact(Texto(mensaje),"yyyy-MM-dd",CultureInfo.InvariantCulture);
+-static Producto Datos()=>new(){Codigo=Texto("Codigo: "),Nombre=Texto("Nombre: "),Precio=Numero("Precio (punto decimal): "),Stock=Entero("Stock: "),IdCategoria=Entero("Categoria (1-5): ")};
+-static void Mostrar(IEnumerable<Producto> lista){foreach(var x in lista) Console.WriteLine($"{x.IdProducto,7} {x.Codigo,-12} {x.Nombre,-25} {x.Precio,10:N2} Stock {x.Stock,5} Cat {x.IdCategoria}");}
++static Producto Datos()=>new(){Codigo=Texto("Codigo: "),Nombre=Texto("Nombre: "),Marca=Texto("Marca: "),Precio=Numero("Precio (punto decimal): "),Stock=Entero("Stock: "),IdCategoria=Entero("Categoria (1-5): ")};
++static void Mostrar(IEnumerable<Producto> lista){foreach(var x in lista) Console.WriteLine($"{x.IdProducto,7} {x.Codigo,-12} {x.Nombre,-25} {x.Precio,10:N2} Stock {x.Stock,5} Cat {x.IdCategoria} | Marca {x.Marca}");}
+--- a/sql/Esquema.sql
++++ b/sql/Esquema.sql
+@@ -1,5 +1,5 @@
+ CREATE TABLE Categoria(IdCategoria int IDENTITY PRIMARY KEY, Nombre nvarchar(100) NOT NULL);
+-CREATE TABLE Producto(IdProducto int IDENTITY PRIMARY KEY, Codigo nvarchar(30) NOT NULL, Nombre nvarchar(150) NOT NULL, Precio decimal(18,2) NOT NULL CHECK(Precio>0), Stock int NOT NULL CHECK(Stock>=0), IdCategoria int NOT NULL REFERENCES Categoria(IdCategoria));
++CREATE TABLE Producto(IdProducto int IDENTITY PRIMARY KEY, Codigo nvarchar(30) NOT NULL, Nombre nvarchar(150) NOT NULL, Marca nvarchar(100) NULL, Precio decimal(18,2) NOT NULL CHECK(Precio>0), Stock int NOT NULL CHECK(Stock>=0), IdCategoria int NOT NULL REFERENCES Categoria(IdCategoria));
+ CREATE INDEX IX_Producto_IdCategoria ON Producto(IdCategoria);
+ CREATE TABLE Cliente(IdCliente int IDENTITY PRIMARY KEY, Cedula nvarchar(20) NOT NULL, Nombre nvarchar(150) NOT NULL, Email nvarchar(150) NOT NULL);
+ CREATE TABLE Venta(IdVenta int IDENTITY PRIMARY KEY, IdCliente int NOT NULL REFERENCES Cliente(IdCliente), Fecha datetime2 NOT NULL DEFAULT GETDATE(), Total decimal(18,2) NOT NULL CHECK(Total>=0));
+--- a/TechStoreDB.sql
++++ b/TechStoreDB.sql
+@@ -4,7 +4,7 @@
+ GO
+ IF OBJECT_ID('dbo.Producto') IS NOT NULL THROW 50000, 'La base ya contiene tablas; no se sobrescribe.', 1;
+ CREATE TABLE Categoria(IdCategoria int IDENTITY PRIMARY KEY, Nombre nvarchar(100) NOT NULL);
+-CREATE TABLE Producto(IdProducto int IDENTITY PRIMARY KEY, Codigo nvarchar(30) NOT NULL, Nombre nvarchar(150) NOT NULL, Precio decimal(18,2) NOT NULL CHECK(Precio>0), Stock int NOT NULL CHECK(Stock>=0), IdCategoria int NOT NULL REFERENCES Categoria(IdCategoria));
++CREATE TABLE Producto(IdProducto int IDENTITY PRIMARY KEY, Codigo nvarchar(30) NOT NULL, Nombre nvarchar(150) NOT NULL, Marca nvarchar(100) NULL, Precio decimal(18,2) NOT NULL CHECK(Precio>0), Stock int NOT NULL CHECK(Stock>=0), IdCategoria int NOT NULL REFERENCES Categoria(IdCategoria));
+ CREATE INDEX IX_Producto_IdCategoria ON Producto(IdCategoria);
+ CREATE TABLE Cliente(IdCliente int IDENTITY PRIMARY KEY, Cedula nvarchar(20) NOT NULL, Nombre nvarchar(150) NOT NULL, Email nvarchar(150) NOT NULL);
+ CREATE TABLE Venta(IdVenta int IDENTITY PRIMARY KEY, IdCliente int NOT NULL REFERENCES Cliente(IdCliente), Fecha datetime2 NOT NULL DEFAULT GETDATE(), Total decimal(18,2) NOT NULL CHECK(Total>=0));
