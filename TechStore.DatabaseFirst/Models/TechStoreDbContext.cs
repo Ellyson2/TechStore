@@ -75,6 +75,7 @@ public partial class TechStoreDbContext : DbContext
             entity.HasIndex(e => e.Codigo, "UQ_Producto_Codigo").IsUnique();
 
             entity.Property(e => e.Codigo).HasMaxLength(30);
+            entity.Property(e => e.Marca).HasMaxLength(100);
             entity.Property(e => e.Nombre).HasMaxLength(150);
             entity.Property(e => e.Precio).HasColumnType("decimal(18, 2)");
 

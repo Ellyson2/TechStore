@@ -17,6 +17,8 @@ public partial class Producto
 
     public int IdCategoria { get; set; }
 
+    public string? Marca { get; set; }
+
     public virtual ICollection<DetalleVenta> DetalleVenta { get; set; } = new List<DetalleVenta>();
 
     public virtual Categoria IdCategoriaNavigation { get; set; } = null!;

@@ -4,7 +4,7 @@ USE TechStoreDB;
 GO
 IF OBJECT_ID('dbo.Producto') IS NOT NULL THROW 50000, 'La base ya contiene tablas; no se sobrescribe.', 1;
 CREATE TABLE Categoria(IdCategoria int IDENTITY PRIMARY KEY, Nombre nvarchar(100) NOT NULL);
-CREATE TABLE Producto(IdProducto int IDENTITY PRIMARY KEY, Codigo nvarchar(30) NOT NULL, Nombre nvarchar(150) NOT NULL, Precio decimal(18,2) NOT NULL CHECK(Precio>0), Stock int NOT NULL CHECK(Stock>=0), IdCategoria int NOT NULL REFERENCES Categoria(IdCategoria));
+CREATE TABLE Producto(IdProducto int IDENTITY PRIMARY KEY, Codigo nvarchar(30) NOT NULL, Nombre nvarchar(150) NOT NULL, Marca nvarchar(100) NULL, Precio decimal(18,2) NOT NULL CHECK(Precio>0), Stock int NOT NULL CHECK(Stock>=0), IdCategoria int NOT NULL REFERENCES Categoria(IdCategoria));
 CREATE INDEX IX_Producto_IdCategoria ON Producto(IdCategoria);
 CREATE TABLE Cliente(IdCliente int IDENTITY PRIMARY KEY, Cedula nvarchar(20) NOT NULL, Nombre nvarchar(150) NOT NULL, Email nvarchar(150) NOT NULL);
 CREATE TABLE Venta(IdVenta int IDENTITY PRIMARY KEY, IdCliente int NOT NULL REFERENCES Cliente(IdCliente), Fecha datetime2 NOT NULL DEFAULT GETDATE(), Total decimal(18,2) NOT NULL CHECK(Total>=0));

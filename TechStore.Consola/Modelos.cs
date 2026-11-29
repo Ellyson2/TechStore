@@ -4,6 +4,8 @@ public class Producto
 {
     public int IdProducto { get; set; }
     public string Codigo { get; set; } = "";
+    [System.ComponentModel.DataAnnotations.MaxLength(100)]
+    public string? Marca { get; set; }
     public string Nombre { get; set; } = "";
     public decimal Precio { get; set; }
     public int Stock { get; set; }

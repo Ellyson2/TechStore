@@ -46,5 +46,5 @@ static string Texto(string mensaje){Console.Write(mensaje);return Console.ReadLi
 static int Entero(string mensaje)=>int.Parse(Texto(mensaje),CultureInfo.InvariantCulture);
 static decimal Numero(string mensaje)=>decimal.Parse(Texto(mensaje),CultureInfo.InvariantCulture);
 static DateTime Fecha(string mensaje)=>DateTime.ParseExact(Texto(mensaje),"yyyy-MM-dd",CultureInfo.InvariantCulture);
-static Producto Datos()=>new(){Codigo=Texto("Codigo: "),Nombre=Texto("Nombre: "),Precio=Numero("Precio (punto decimal): "),Stock=Entero("Stock: "),IdCategoria=Entero("Categoria (1-5): ")};
-static void Mostrar(IEnumerable<Producto> lista){foreach(var x in lista) Console.WriteLine($"{x.IdProducto,7} {x.Codigo,-12} {x.Nombre,-25} {x.Precio,10:N2} Stock {x.Stock,5} Cat {x.IdCategoria}");}
+static Producto Datos()=>new(){Codigo=Texto("Codigo: "),Nombre=Texto("Nombre: "),Marca=Texto("Marca: "),Precio=Numero("Precio (punto decimal): "),Stock=Entero("Stock: "),IdCategoria=Entero("Categoria (1-5): ")};
+static void Mostrar(IEnumerable<Producto> lista){foreach(var x in lista) Console.WriteLine($"{x.IdProducto,7} {x.Codigo,-12} {x.Nombre,-25} {x.Precio,10:N2} Stock {x.Stock,5} Cat {x.IdCategoria} | Marca {x.Marca}");}

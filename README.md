@@ -9,42 +9,42 @@ Práctica académica de inventario y ventas. C# / .NET 8 / SQL Server. El códig
 
 ## 2. Preparación desde PowerShell en VS Code
 
-Abre la carpeta `TechStore` (donde está este README). Comprueba `dotnet --list-sdks` y `dotnet --list-runtimes`. La configuración predeterminada usa LocalDB. Si tienes SQL Server Express, por ejemplo, usa:
+Abre la raíz del repositorio. Esta versión final incluye las migraciones `Inicial` y `AgregarMarca`, los modelos Database First y la columna opcional `Marca` (nvarchar(100)). Los comandos siguientes se destinan a una instalación nueva en un servidor local de pruebas, no a reinicializar las bases usadas en la demostración.
 
 ```powershell
 $env:TECHSTORE_CONNECTION = 'Server=localhost\SQLEXPRESS;Integrated Security=True;TrustServerCertificate=True'
-```
-
-Para una instancia predeterminada de SQL Server, usa `Server=localhost`. No publiques contraseñas. Después:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\preparar.ps1
-```
-
-El script restaura paquetes y la herramienta `dotnet-ef` 8.0.11, crea TechStoreDB con el esquema T-SQL, carga 50,000 productos, 5 categorías, 100 clientes, 1,000 ventas y 1,000 detalles, genera la migración `Inicial` desde el modelo (Code First), crea TechStoreDB_EF, carga los mismos datos y genera las clases Database First desde TechStoreDB. Por último compila y ejecuta la consulta Database First. Conserva las carpetas `Migrations` y `Models` generadas, y súbelas al repositorio.
-
-El script vuelve a cargar TechStoreDB_EF si se ejecuta de nuevo. No lo repitas después de añadir ventas sin respaldo. Si prefieres SSMS, ejecuta `TechStoreDB.sql` una sola vez en una base nueva; el script se detiene si Producto ya existe. La preparación detecta la base SQL ya creada y no vuelve a sembrarla.
-
-### Comandos equivalentes manuales
-
-```powershell
+dotnet restore
 dotnet tool restore
+dotnet build -c Release
+```
+
+Si el manifiesto de herramientas está bloqueado por Windows, revisa `.config/dotnet-tools.json` y, si confías en su procedencia y contiene únicamente la herramienta prevista (`dotnet-ef` 8.0.11), ejecuta `Unblock-File -Path .\.config\dotnet-tools.json` y repite `dotnet tool restore`.
+
+### Crear y cargar las bases de prueba (instalación nueva)
+
+```powershell
 dotnet run --project TechStore.Consola -c Release -- --init-ado
-dotnet ef migrations add Inicial --project TechStore.Consola --startup-project TechStore.Consola --output-dir Migrations
-dotnet ef database update --project TechStore.Consola --startup-project TechStore.Consola
+dotnet ef database update --project TechStore.Consola --startup-project TechStore.Consola --connection "Server=localhost\SQLEXPRESS;Database=TechStoreDB_EF;Integrated Security=True;TrustServerCertificate=True"
 dotnet run --project TechStore.Consola -c Release -- --seed-ef
 ```
 
-Database First mediante CLI (`Scaffold-DbContext` es el equivalente en la consola NuGet de Visual Studio):
+También puedes crear TechStoreDB ejecutando `TechStoreDB.sql` en SSMS en una instalación nueva, en lugar de usar `--init-ado`. No vuelvas a crear las migraciones: ya están incluidas. No ejecutes `--seed-ef` sobre datos que quieras conservar, porque reemplaza los registros de prueba de TechStoreDB_EF. Si reutilizas una base ADO.NET anterior al cambio de esquema, comprueba primero que la columna Marca exista; si falta, aplica `cambio-marca/Marca.sql` previa copia de seguridad.
+
+Comprueba el modelo Database First incluido:
 
 ```powershell
-$b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder $env:TECHSTORE_CONNECTION
-$b.InitialCatalog = 'TechStoreDB'
-dotnet ef dbcontext scaffold $b.ConnectionString Microsoft.EntityFrameworkCore.SqlServer --project TechStore.DatabaseFirst --startup-project TechStore.DatabaseFirst --output-dir Models --context TechStoreDbContext --namespace TechStore.DatabaseFirst.Models --context-namespace TechStore.DatabaseFirst.Models --no-onconfiguring --use-database-names --no-pluralize --force
 dotnet run --project TechStore.DatabaseFirst -c Release
 ```
 
-Si ejecutas los comandos manuales, establece TECHSTORE_CONNECTION antes del scaffold, incluso si usas LocalDB.
+Debe mostrar el total de productos y los primeros cinco registros. En una instalación nueva, el total esperado es 50,000.
+
+Para regenerar el modelo (opcional; sobrescribe archivos generados):
+
+```powershell
+dotnet ef dbcontext scaffold "Server=localhost\SQLEXPRESS;Database=TechStoreDB;Integrated Security=True;TrustServerCertificate=True" Microsoft.EntityFrameworkCore.SqlServer --project TechStore.DatabaseFirst --startup-project TechStore.DatabaseFirst --output-dir Models --context TechStoreDbContext --namespace TechStore.DatabaseFirst.Models --context-namespace TechStore.DatabaseFirst.Models --no-onconfiguring --use-database-names --no-pluralize --force
+```
+
+No publiques contraseñas; la conexión de ejemplo usa autenticación integrada de Windows y confianza en el certificado solo para el entorno local.
 
 ## 3. Ejecutar y demostrar
 
@@ -64,32 +64,22 @@ También desde el menú (opción 11). Usa la misma base física `TechStoreDB_Ben
 
 Resultados: `evidencias/rendimiento.csv` (incluye cinco tiempos y promedio), `grafico-rendimiento.svg`, `sql-reporte-ef.txt`, `entorno.txt`. Si se interrumpe una prueba, el CSV puede estar incompleto; deben existir 22 filas de resultados (sin encabezado). Conserva la captura de la tabla completa. El gráfico usa escala común; las consultas cortas pueden verse pequeñas. Complementa con tablas de tiempos.
 
-## 5. Métricas de desarrollo y Marca
+## 5. Métricas de desarrollo y cambio de esquema
 
-Ejecuta `powershell -NoProfile -ExecutionPolicy Bypass -File .\metricas.ps1` para obtener líneas físicas no vacías de repositorios, sin comentarios de línea completa. Registra tiempo real de revisión, adaptación, implementación y pruebas; no atribuyas a ti el tiempo de generación automática. Registra errores que tú observes, no supuestos. Completa `evidencias/metricas-desarrollo.csv`. Sigue `cambio-marca/README.md` después de obtener los datos base. El parche agrega Marca a la entidad compartida, mapeo y SQL ADO, menú y esquema inicial; EF la detecta y genera una migración. Cuenta código común por separado.
+Las mediciones originales se realizaron antes de añadir Marca. El script `metricas.ps1` cuenta líneas físicas no vacías de los cuatro repositorios, excluyendo comentarios de línea completa. Los resultados base fueron 68 líneas para ADO.NET y 47 para EF Core (21 líneas menos en EF Core). No se incluye el contexto, modelos ni migraciones en ese conteo.
 
-## 6. Evidencias y publicación
+El cambio de esquema quedó validado mediante inserción, actualización y consulta de un producto con Marca en ambas tecnologías. En el commit inicial `ea10551` se conserva la versión anterior. El parche produjo 11 inserciones y 9 eliminaciones en cinco archivos; las migraciones y el scaffolding agregaron 266 líneas generadas automáticamente. En total: 10 archivos, 277 inserciones y 9 eliminaciones. El repositorio de productos EF no necesitó cambios manuales; el ADO sí (5 inserciones y 5 eliminaciones). No se midieron de forma sistemática los tiempos de desarrollo por tecnología; no deben confundirse con los tiempos de ejecución del benchmark.
 
-Capturas reales: SSMS (conteos y restricciones), menú y CRUD en ambos modos, rollback en ambos, migraciones, scaffolding y consulta, tabla de rendimiento y prueba Marca. Guarda PNG en `evidencias/`. Completa el informe editable con CSV, gráfico, SQL generado, equipo y conclusión propia; exporta a PDF (5–10 páginas).
+Se observaron dos incidencias de configuración de EF Core, ambas resueltas: bloqueo del manifiesto local de herramientas y conexión a LocalDB (error 52). El archivo `cambio-marca/README.md` documenta el procedimiento histórico: no vuelvas a aplicar el parche a esta versión final.
 
-```powershell
-git init
-git add .
-git commit -m "Implementacion inicial TechStore"
-```
+## 6. Resultados y evidencias
 
-Crea un repositorio público vacío en GitHub (sin README). Luego reemplaza USUARIO y ejecuta:
+Las pruebas funcionales realizadas en SQL Server Express confirmaron las operaciones CRUD, el reporte, el ajuste masivo de precios y el registro y rollback de ventas en ambos modos. Se verificaron las migraciones, Database First y el cambio de esquema. Los resultados del benchmark corresponden a la versión anterior a Marca: para reproducir exactamente esa versión, utiliza el commit inicial en un entorno de pruebas independiente. El benchmark crea y recarga su propia base `TechStoreDB_Bench`.
 
-```powershell
-git branch -M main
-git remote add origin https://github.com/USUARIO/TechStore.git
-git push -u origin main
-```
-
-Haz commits adicionales tras pruebas, cambio de esquema y cierre del informe. No subas secretos, bin/obj ni contraseñas. Entrega la URL real de GitHub, el SQL, el informe PDF y las capturas.
+Los archivos de evidencia e informe documentan las ejecuciones realizadas. Los datos de tiempo del benchmark corresponden al equipo de prueba y no constituyen una garantía de rendimiento en otros entornos.
 
 ## 7. Fuentes y alcance
 
 - Material docente adjunto: *TechStore: ADO.NET vs. EF Core*, partes A–H; *ADO.NET vs. Entity Framework*, guía conceptual.
 - Microsoft Learn: https://learn.microsoft.com/dotnet/framework/data/adonet/ ; https://learn.microsoft.com/ef/core/ ; https://learn.microsoft.com/ef/core/managing-schemas/migrations/ ; https://learn.microsoft.com/ef/core/managing-schemas/scaffolding/ ; https://learn.microsoft.com/ef/core/saving/execute-insert-update-delete
-- Model First es opcional (+5); se explica en el informe, no se implementa EF6/EDMX. No se incluye inserción en bloque (extra). El código requiere validación en SQL Server y .NET; no fue ejecutado en un servidor real durante su preparación.
+- Model First es opcional (+5); se explica en el informe, no se implementa EF6/EDMX. No se incluye inserción en bloque (extra). Las capturas de la práctica documentan la validación en SQL Server Express y .NET 8 realizada por el estudiante.
